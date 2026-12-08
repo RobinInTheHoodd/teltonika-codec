@@ -1,4 +1,3 @@
-// Tests for Codec 16 parsing (2-byte IO ids, 1-byte counts, generation type).
 import { describe, it, expect } from "vitest";
 import { Codec16 } from "../src/codec/codec16.js";
 import { CodecId } from "../src/codec/codec.js";

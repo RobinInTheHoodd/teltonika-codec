@@ -1,4 +1,3 @@
-// Roundtrip tests: known-vector byte equality and property-based decode(encode(pkt)) === pkt.
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
 import { CodecRegistry } from "../src/codec/codec-registry.js";

@@ -1,4 +1,3 @@
-// Tests for the IoDictionary convenience layer: sign, scale, unit and error paths.
 import { describe, it, expect } from "vitest";
 import { IoDictionary } from "../src/io-dictionary/io-dictionary.js";
 import { IoElement } from "../src/model/io-element.js";

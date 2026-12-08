@@ -1,5 +1,3 @@
-// Robustness: malformed input must only ever fail with a TeltonikaError, never an
-// unexpected crash (RangeError, TypeError, ...). Both the codecs and the stream decoder.
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
 import { CodecRegistry } from "../../src/codec/codec-registry.js";

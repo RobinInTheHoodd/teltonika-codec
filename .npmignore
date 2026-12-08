@@ -1,0 +1,13 @@
+# Keep the published tarball to dist only (belt-and-braces alongside package.json "files").
+src/
+test/
+examples/
+docs/
+.github/
+*.config.ts
+*.config.js
+tsconfig.json
+coverage/
+.editorconfig
+CONTRIBUTING.md
+SECURITY.md

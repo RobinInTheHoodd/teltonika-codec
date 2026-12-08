@@ -1,0 +1,9 @@
+# Build output, dependencies and local artifacts that must not be committed.
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*

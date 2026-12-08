@@ -1,0 +1,75 @@
+{
+  "name": "teltonika-codec",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript codec for the Teltonika FMM00A (Teltonika Data Protocol): Codec 8/8E/16/12, incremental TCP decoder, encoder, IMEI handshake and server ACK.",
+  "keywords": [
+    "teltonika",
+    "fmm00a",
+    "gps",
+    "avl",
+    "iot",
+    "codec",
+    "tcp",
+    "teltonika-protocol",
+    "codec8",
+    "gps-tracker"
+  ],
+  "license": "MIT",
+  "author": "Robin <REPLACE_WITH_PUBLIC_CONTACT>",
+  "homepage": "https://github.com/OWNER/teltonika-codec#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/teltonika-codec.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OWNER/teltonika-codec/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "prettier": "^3.10.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

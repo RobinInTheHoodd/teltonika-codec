@@ -3,7 +3,9 @@ import type { CodecId } from "../codec/codec.js";
 import type { AvlRecord } from "./avl-record.js";
 
 export class AvlPacket {
-  codecId!: CodecId;
-  records!: AvlRecord[];
-  recordCount!: number;
+  constructor(
+    readonly codecId: CodecId,
+    readonly records: AvlRecord[],
+    readonly recordCount: number,
+  ) {}
 }

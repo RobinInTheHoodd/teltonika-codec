@@ -3,7 +3,9 @@
 export type IoValue = number | bigint | Buffer;
 
 export class IoElement {
-  id!: number;
-  value!: IoValue;
-  byteLength!: number;
+  constructor(
+    readonly id: number,
+    readonly value: IoValue,
+    readonly byteLength: number,
+  ) {}
 }

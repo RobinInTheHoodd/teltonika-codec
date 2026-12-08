@@ -1,7 +1,7 @@
 import { AbstractAvlCodec } from "./abstract-avl-codec.js";
 import { CodecId } from "./codec.js";
 import type { AvlRecord } from "../model/avl-record.js";
-import type { IoElement } from "../model/io-element.js";
+import { IoElement } from "../model/io-element.js";
 import type { BinaryReader } from "../io/binary-reader.js";
 import type { BinaryWriter } from "../io/binary-writer.js";
 
@@ -10,19 +10,26 @@ export class Codec8E extends AbstractAvlCodec {
   protected override ioIdSize = 2;
   protected override ioCountSize = 2;
 
-  protected override readRecord(r: BinaryReader): AvlRecord {
-    throw new Error("Not implemented");
-  }
-
   protected override readIoBlock(r: BinaryReader): IoElement[] {
-    throw new Error("Not implemented");
-  }
-
-  protected override writeRecord(w: BinaryWriter, rec: AvlRecord): void {
-    throw new Error("Not implemented");
+    const fixed = super.readIoBlock(r);
+    const variables = this.readVariableIo(r);
+    return [...fixed, ...variables];
   }
 
   protected readVariableIo(r: BinaryReader): IoElement[] {
+    const elements: IoElement[] = [];
+
+    const nx = this.readCount(r);
+    for (let i = 0; i < nx; i++) {
+      const id = this.readId(r);
+      const length = r.readUInt16();
+      const value = r.readBytes(length);
+      elements.push(new IoElement(id, value, length));
+    }
+    return elements;
+  }
+
+  protected override writeRecord(_w: BinaryWriter, _rec: AvlRecord): void {
     throw new Error("Not implemented");
   }
 }

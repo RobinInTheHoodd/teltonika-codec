@@ -106,6 +106,10 @@ sequenceDiagram
 
 ### UDP decoding (stateless)
 
+> **Not yet implemented.** `UdpPacketParser.parse` and `Encoder.buildUdpAck` are
+> still stubs that throw `Error("Not implemented")`. The design below is the
+> intended shape; see [Status](./README.md#status). The TCP path is complete.
+
 A UDP datagram is self-contained (header + IMEI + AVL data): no state machine,
 `UdpPacketParser.parse` returns a `UdpPacket` directly.
 

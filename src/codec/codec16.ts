@@ -17,7 +17,7 @@ export class Codec16 extends AbstractAvlCodec {
     return r.readUInt8();
   }
 
-  protected override writeRecord(_w: BinaryWriter, _rec: AvlRecord): void {
-    throw new Error("Method not implemented.");
+  protected override writeRecordExtensions(w: BinaryWriter, rec: AvlRecord): void {
+    w.writeUInt8(rec.generationType ?? 0);
   }
 }

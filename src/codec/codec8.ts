@@ -13,8 +13,7 @@ export class Codec8 extends AbstractAvlCodec {
     return undefined; // Codec 8 has no per-record extension
   }
 
-  protected override writeRecord(_w: BinaryWriter, _rec: AvlRecord): void {
-    //TODO
-    throw new Error("Not implemented");
+  protected override writeRecordExtensions(_w: BinaryWriter, _rec: AvlRecord): void {
+    // Codec 8 has no per-record extension
   }
 }

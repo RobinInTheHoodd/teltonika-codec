@@ -5,7 +5,7 @@ import { GpsElement } from "../model/gps-element.js";
 import { IoElement, type IoValue } from "../model/io-element.js";
 import { Priority } from "../model/priority.js";
 import { BinaryReader } from "../io/binary-reader.js";
-import type { BinaryWriter } from "../io/binary-writer.js";
+import { BinaryWriter } from "../io/binary-writer.js";
 import {
   MalformedPacketError,
   RecordCountMismatchError,
@@ -39,8 +39,13 @@ export abstract class AbstractAvlCodec implements Codec {
     return new AvlPacket(codecId, records, recordCount);
   }
 
-  encode(_packet: AvlPacket): Buffer {
-    throw new Error("Not implemented");
+  encode(packet: AvlPacket): Buffer {
+    const w = new BinaryWriter();
+    w.writeUInt8(this.id);
+    w.writeUInt8(packet.recordCount);
+    for (const record of packet.records) this.writeRecord(w, record);
+    w.writeUInt8(packet.recordCount);
+    return w.toBuffer();
   }
 
   protected readHeader(r: BinaryReader): CodecId {
@@ -118,5 +123,72 @@ export abstract class AbstractAvlCodec implements Codec {
 
   protected abstract readRecordExtensions(r: BinaryReader): number | undefined;
 
-  protected abstract writeRecord(w: BinaryWriter, rec: AvlRecord): void;
+  protected writeRecord(w: BinaryWriter, rec: AvlRecord): void {
+    w.writeUInt64(BigInt(rec.timestamp.getTime()));
+    w.writeUInt8(rec.priority);
+    this.writeGpsElement(w, rec.gps);
+    this.writeId(w, rec.eventId);
+    this.writeRecordExtensions(w, rec);
+    this.writeCount(w, rec.io.length);
+    this.writeIoBlock(w, rec.io);
+  }
+
+  protected writeGpsElement(w: BinaryWriter, gps: GpsElement): void {
+    w.writeInt32(Math.round(gps.longitude * 1e7));
+    w.writeInt32(Math.round(gps.latitude * 1e7));
+    w.writeInt16(gps.altitude);
+    w.writeUInt16(gps.angle);
+    w.writeUInt8(gps.satellites);
+    w.writeUInt16(gps.speed);
+  }
+
+  protected writeIoBlock(w: BinaryWriter, io: IoElement[]): void {
+    // Only fixed-size IO here; variable-length (Buffer) values belong to the
+    // Codec 8E NX group, written by its writeIoBlock override.
+    const fixed = io.filter((el) => !Buffer.isBuffer(el.value));
+    for (const valueSize of [1, 2, 4, 8]) {
+      const group = fixed.filter((el) => el.byteLength === valueSize);
+      this.writeCount(w, group.length);
+      for (const el of group) {
+        this.writeId(w, el.id);
+        this.writeValue(w, el.value, valueSize);
+      }
+    }
+  }
+
+  protected writeId(w: BinaryWriter, id: number): void {
+    if (this.ioIdSize === 1) w.writeUInt8(id);
+    else w.writeUInt16(id);
+  }
+
+  protected writeCount(w: BinaryWriter, count: number): void {
+    if (this.ioCountSize === 1) w.writeUInt8(count);
+    else w.writeUInt16(count);
+  }
+
+  protected writeValue(w: BinaryWriter, value: IoValue, size: number): void {
+    if (typeof value === "bigint") {
+      w.writeUInt64(value);
+      return;
+    }
+    if (Buffer.isBuffer(value)) {
+      w.writeBytes(value);
+      return;
+    }
+    switch (size) {
+      case 1:
+        w.writeUInt8(value);
+        break;
+      case 2:
+        w.writeUInt16(value);
+        break;
+      case 4:
+        w.writeUInt32(value);
+        break;
+      default:
+        throw new Error(`Unsupported IO value size: ${size}`);
+    }
+  }
+
+  protected abstract writeRecordExtensions(w: BinaryWriter, rec: AvlRecord): void;
 }

@@ -33,7 +33,20 @@ export class Codec8E extends AbstractAvlCodec {
     return undefined; // Codec 8E has no per-record extension
   }
 
-  protected override writeRecord(_w: BinaryWriter, _rec: AvlRecord): void {
-    throw new Error("Not implemented");
+  protected override writeIoBlock(w: BinaryWriter, io: IoElement[]): void {
+    super.writeIoBlock(w, io); // fixed groups (Buffer values filtered out)
+    const variables = io.filter(
+      (el): el is IoElement & { value: Buffer } => Buffer.isBuffer(el.value),
+    );
+    this.writeCount(w, variables.length); // NX group
+    for (const el of variables) {
+      this.writeId(w, el.id);
+      w.writeUInt16(el.byteLength);
+      w.writeBytes(el.value);
+    }
+  }
+
+  protected override writeRecordExtensions(_w: BinaryWriter, _rec: AvlRecord): void {
+    // Codec 8E has no per-record extension
   }
 }

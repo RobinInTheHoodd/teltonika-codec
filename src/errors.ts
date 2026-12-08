@@ -1,48 +1,57 @@
 // Typed error hierarchy for the Teltonika codec (diagram 3).
 
 export class TeltonikaError extends Error {
-  code!: string;
+  readonly code: string;
 
   constructor(code: string, message: string) {
     super(message);
-    throw new Error("Not implemented");
+    this.name = new.target.name;
+    this.code = code;
   }
 }
 
 export class CrcMismatchError extends TeltonikaError {
-  expected!: number;
-  actual!: number;
+  readonly expected: number;
+  readonly actual: number;
 
   constructor(expected: number, actual: number) {
-    super("CRC_MISMATCH", "Not implemented");
-    throw new Error("Not implemented");
+    super(
+      "CRC_MISMATCH",
+      `CRC mismatch: expected 0x${expected.toString(16)}, got 0x${actual.toString(16)}`,
+    );
+    this.expected = expected;
+    this.actual = actual;
   }
 }
 
 export class UnsupportedCodecError extends TeltonikaError {
-  codecId!: number;
+  readonly codecId: number;
 
   constructor(codecId: number) {
-    super("UNSUPPORTED_CODEC", "Not implemented");
-    throw new Error("Not implemented");
+    super("UNSUPPORTED_CODEC", `Unsupported codec id: 0x${codecId.toString(16)}`);
+    this.codecId = codecId;
   }
 }
 
 export class MalformedPacketError extends TeltonikaError {
-  offset!: number;
+  readonly offset: number;
 
   constructor(offset: number) {
-    super("MALFORMED_PACKET", "Not implemented");
-    throw new Error("Not implemented");
+    super("MALFORMED_PACKET", `Malformed packet at offset ${offset}`);
+    this.offset = offset;
   }
 }
 
 export class RecordCountMismatchError extends TeltonikaError {
-  head!: number;
-  tail!: number;
+  readonly head: number;
+  readonly tail: number;
 
   constructor(head: number, tail: number) {
-    super("RECORD_COUNT_MISMATCH", "Not implemented");
-    throw new Error("Not implemented");
+    super(
+      "RECORD_COUNT_MISMATCH",
+      `Record count mismatch: header ${head}, trailer ${tail}`,
+    );
+    this.head = head;
+    this.tail = tail;
   }
 }

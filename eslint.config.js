@@ -1,4 +1,4 @@
-// ESLint flat config: JS + typescript-eslint type-checked rules for the whole package.
+// ESLint flat config: strict, type-checked rules for the whole package.
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
@@ -7,7 +7,8 @@ export default tseslint.config(
     ignores: ["dist/**", "coverage/**", "node_modules/**"],
   },
   js.configs.recommended,
-  ...tseslint.configs.recommendedTypeChecked,
+  ...tseslint.configs.strictTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
   {
     languageOptions: {
       parserOptions: {
@@ -15,9 +16,41 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    rules: {
+      // Numbers (and bigints) are safe to interpolate in template literals.
+      "@typescript-eslint/restrict-template-expressions": [
+        "error",
+        { allowNumber: true },
+      ],
+      // Match verbatimModuleSyntax: force `import type` where possible.
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { fixStyle: "inline-type-imports" },
+      ],
+      // Allow intentionally-unused symbols when prefixed with `_`.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+    },
   },
   {
-    // Config and example files are not part of the published type project.
+    // Tests favour readability over strictness.
+    files: ["test/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-non-null-assertion": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+    },
+  },
+  {
+    // Config & example files are outside the typed project.
     files: ["*.config.ts", "*.config.js", "examples/**/*.ts"],
     ...tseslint.configs.disableTypeChecked,
   },

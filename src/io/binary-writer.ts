@@ -1,5 +1,3 @@
-// Big-endian sequential writer accumulating Buffer chunks (diagram 2).
-
 export class BinaryWriter {
   private chunks!: Buffer[];
 

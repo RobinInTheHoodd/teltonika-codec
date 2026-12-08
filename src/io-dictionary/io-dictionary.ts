@@ -1,4 +1,3 @@
-// IO id dictionary: definitions and resolution to human-readable values (diagram 3).
 import type { IoElement } from "../model/io-element.js";
 
 export interface IoDefinition {

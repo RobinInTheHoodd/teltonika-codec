@@ -1,4 +1,3 @@
-// Registry mapping codec ids to Codec implementations (diagrams 1/2).
 import type { Codec, CodecId } from "./codec.js";
 
 export class CodecRegistry {

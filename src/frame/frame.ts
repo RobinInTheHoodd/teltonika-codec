@@ -1,4 +1,3 @@
-// Frames produced by the stream decoder (diagram 1).
 import type { AvlPacket } from "../model/avl-packet.js";
 
 export enum FrameType {

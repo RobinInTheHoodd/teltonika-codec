@@ -1,5 +1,3 @@
-// Typed error hierarchy for the Teltonika codec (diagram 3).
-
 export class TeltonikaError extends Error {
   readonly code: string;
 

@@ -1,4 +1,3 @@
-// UDP datagram packet and parser (diagram 1).
 import type { AvlPacket } from "../model/avl-packet.js";
 import type { CodecRegistry } from "../codec/codec-registry.js";
 

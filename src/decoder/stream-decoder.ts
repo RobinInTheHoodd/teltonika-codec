@@ -1,4 +1,3 @@
-// Incremental TCP stream decoder: buffers chunks and emits frames (diagram 1).
 import { DecoderState } from "./decoder-state.js";
 import { type Frame, ImeiFrame, type AvlFrame, FrameType } from "../frame/frame.js";
 import type { CodecRegistry } from "../codec/codec-registry.js";

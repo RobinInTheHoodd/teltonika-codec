@@ -1,5 +1,3 @@
-// Public API barrel for teltonika-codec.
-
 // Errors
 export * from "./errors.js";
 

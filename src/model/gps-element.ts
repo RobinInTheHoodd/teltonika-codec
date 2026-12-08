@@ -1,5 +1,3 @@
-// GPS fix carried by an AVL record (diagram 3).
-
 export class GpsElement {
   constructor(
     readonly longitude: number,

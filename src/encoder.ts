@@ -1,5 +1,3 @@
-// Server-side acknowledgement builders (diagram 1).
-
 export class Encoder {
   buildImeiAck(ok: boolean): Buffer {
     return Buffer.from([ok ? 0x01 : 0x00]);

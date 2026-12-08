@@ -1,4 +1,3 @@
-// A single AVL record (diagram 3).
 import type { Priority } from "./priority.js";
 import type { GpsElement } from "./gps-element.js";
 import type { IoElement } from "./io-element.js";

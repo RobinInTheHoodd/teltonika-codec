@@ -1,4 +1,3 @@
-// Codec contract and supported codec identifiers (diagram 2).
 import type { AvlPacket } from "../model/avl-packet.js";
 
 export enum CodecId {

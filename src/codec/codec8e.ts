@@ -1,4 +1,3 @@
-// Codec 8 Extended implementation: 2-byte IO ids and variable-length IO (diagram 2).
 import { AbstractAvlCodec } from "./abstract-avl-codec.js";
 import { CodecId } from "./codec.js";
 import type { AvlRecord } from "../model/avl-record.js";

@@ -1,4 +1,3 @@
-// Shared AVL codec skeleton: header, record and IO parsing (diagram 2).
 import type { Codec, CodecId } from "./codec.js";
 import { AvlPacket } from "../model/avl-packet.js";
 import { AvlRecord } from "../model/avl-record.js";

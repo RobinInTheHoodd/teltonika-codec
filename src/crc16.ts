@@ -1,4 +1,3 @@
-
 export class Crc16 {
   static ibm(data: Buffer): number {
     let crc = 0x0000;

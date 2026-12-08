@@ -17,6 +17,8 @@ export default tseslint.config(
       },
     },
     rules: {
+      // Allow utility classes exposing only static members (e.g. Crc16).
+      "@typescript-eslint/no-extraneous-class": ["error", { allowStaticOnly: true }],
       // Numbers (and bigints) are safe to interpolate in template literals.
       "@typescript-eslint/restrict-template-expressions": [
         "error",

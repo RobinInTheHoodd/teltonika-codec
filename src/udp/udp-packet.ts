@@ -12,11 +12,11 @@ export class UdpPacket {
 export class UdpPacketParser {
   private registry!: CodecRegistry;
 
-  constructor(registry?: CodecRegistry) {
+  constructor(_registry?: CodecRegistry) {
     throw new Error("Not implemented");
   }
 
-  parse(datagram: Buffer): UdpPacket {
+  parse(_datagram: Buffer): UdpPacket {
     throw new Error("Not implemented");
   }
 }

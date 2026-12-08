@@ -7,6 +7,6 @@ export class Crc16 {
         crc = (crc & 1) === 1 ? (crc >>> 1) ^ 0xa001 : crc >>> 1;
       }
     }
-    return crc & 0xffff
+    return crc & 0xffff;
   }
 }

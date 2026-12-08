@@ -47,10 +47,7 @@ const gpsArb = fc
     satellites: fc.integer({ min: 0, max: 255 }),
     speed: fc.integer({ min: 0, max: 65_535 }),
   })
-  .map(
-    (g) =>
-      new GpsElement(g.lon / 1e7, g.lat / 1e7, g.altitude, g.angle, g.satellites, g.speed),
-  );
+  .map((g) => new GpsElement(g.lon / 1e7, g.lat / 1e7, g.altitude, g.angle, g.satellites, g.speed));
 
 // Fixed-size IO, generated already grouped by size (1, 2, 4, 8) to match decode order.
 function fixedIoArb(idMax: number) {
@@ -60,7 +57,9 @@ function fixedIoArb(idMax: number) {
     { maxLength: 4 },
   );
   const g2 = fc.array(
-    fc.record({ id, v: fc.integer({ min: 0, max: 65_535 }) }).map((e) => new IoElement(e.id, e.v, 2)),
+    fc
+      .record({ id, v: fc.integer({ min: 0, max: 65_535 }) })
+      .map((e) => new IoElement(e.id, e.v, 2)),
     { maxLength: 4 },
   );
   const g4 = fc.array(

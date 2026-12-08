@@ -46,7 +46,7 @@ describe("Codec8.decode — wiki example", () => {
     expect(io).toContainEqual({ id: 0x01, value: 1, byteLength: 1 });
     expect(io).toContainEqual({ id: 0x42, value: 24079, byteLength: 2 }); // 0x5E0F
     expect(io).toContainEqual({ id: 0xf1, value: 24602, byteLength: 4 }); // 0x0000601A
-    expect(io).toContainEqual({ id: 0x4e, value: 0n, byteLength: 8 });    // bigint
+    expect(io).toContainEqual({ id: 0x4e, value: 0n, byteLength: 8 }); // bigint
   });
 
   it("rejects a record-count mismatch", () => {

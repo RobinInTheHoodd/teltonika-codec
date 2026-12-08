@@ -35,8 +35,8 @@ export class Codec8E extends AbstractAvlCodec {
 
   protected override writeIoBlock(w: BinaryWriter, io: IoElement[]): void {
     super.writeIoBlock(w, io); // fixed groups (Buffer values filtered out)
-    const variables = io.filter(
-      (el): el is IoElement & { value: Buffer } => Buffer.isBuffer(el.value),
+    const variables = io.filter((el): el is IoElement & { value: Buffer } =>
+      Buffer.isBuffer(el.value),
     );
     this.writeCount(w, variables.length); // NX group
     for (const el of variables) {

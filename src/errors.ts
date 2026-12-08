@@ -45,10 +45,7 @@ export class RecordCountMismatchError extends TeltonikaError {
   readonly tail: number;
 
   constructor(head: number, tail: number) {
-    super(
-      "RECORD_COUNT_MISMATCH",
-      `Record count mismatch: header ${head}, trailer ${tail}`,
-    );
+    super("RECORD_COUNT_MISMATCH", `Record count mismatch: header ${head}, trailer ${tail}`);
     this.head = head;
     this.tail = tail;
   }

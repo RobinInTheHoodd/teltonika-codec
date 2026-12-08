@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Crc16 } from "../src/crc16.js";
 
 describe("Crc16.ibm", () => {
-  it("matches the standard check value for \"123456789\"", () => {
+  it('matches the standard check value for "123456789"', () => {
     expect(Crc16.ibm(Buffer.from("123456789", "ascii"))).toBe(0xbb3d);
   });
 

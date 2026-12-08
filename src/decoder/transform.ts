@@ -6,19 +6,19 @@ import type { Frame } from "../frame/frame.js";
 export class TeltonikaTransform extends Transform {
   private readonly decoder!: TeltonikaStreamDecoder;
 
-  constructor(registry?: CodecRegistry){
-    super({readableObjectMode: true});
+  constructor(registry?: CodecRegistry) {
+    super({ readableObjectMode: true });
     this.decoder = new TeltonikaStreamDecoder(registry);
   }
 
   override _transform(chunk: Buffer, _encoding: BufferEncoding, callback: TransformCallback): void {
     try {
       const frames: Frame[] = this.decoder.push(chunk);
-      for (const f of frames){
+      for (const f of frames) {
         this.push(f);
       }
       callback();
-    } catch(err){
+    } catch (err) {
       callback(err as Error);
     }
   }

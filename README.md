@@ -1,7 +1,7 @@
 # teltonika-codec
 
 [![npm version](https://img.shields.io/npm/v/teltonika-codec.svg)](https://www.npmjs.com/package/teltonika-codec)
-[![CI](https://github.com/OWNER/teltonika-codec/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/teltonika-codec/actions/workflows/ci.yml)
+[![CI](https://github.com/RobinInTheHoodd/teltonika-codec/actions/workflows/ci.yml/badge.svg)](https://github.com/RobinInTheHoodd/teltonika-codec/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 Zero-dependency TypeScript codec for the **Teltonika FMM00A** (Teltonika Data Protocol).
@@ -12,13 +12,20 @@ Zero-dependency TypeScript codec for the **Teltonika FMM00A** (Teltonika Data Pr
 
 ## Features
 
-- Codec **8** (`0x08`), **8 Extended** (`0x8E`), **16** (`0x10`) and **12** (`0x0C`)
+- Codec **8** (`0x08`), **8 Extended** (`0x8E`) and **16** (`0x10`)
 - Incremental **TCP stream decoder** (`push(chunk)`), not a one-shot buffer parser
-- **Encoder** for AVL data and Codec 12 GPRS commands
-- **IMEI handshake** and **server ACK** helpers
-- **Zero runtime dependencies**, `Uint8Array`/`DataView` based (no Node `Buffer` in the public API)
-- Defensive parsing: bounds checking, max-length limits, CRC-16/IBM, `N1 == N2`, typed errors
+- **AVL encoding** with byte-for-byte roundtrip
+- **IMEI handshake** and **server ACK** helpers (`buildImeiAck`, `buildAvlAck`)
+- **Zero runtime dependencies** (only Node built-ins: `Buffer`, `node:stream`)
+- Defensive parsing: bounds checking, CRC-16/IBM, record-count check, typed errors
 - 8-byte IO values as `bigint`; longitude/latitude as signed `int32 x 10^7`
+- Optional `IoDictionary` to resolve raw IO ids to human-readable values
+
+## Not implemented
+
+- **UDP communication** — `UdpPacketParser.parse` and `Encoder.buildUdpAck` are
+  stubs that throw `Error("Not implemented")`. Only the TCP path is supported.
+- **GPRS commands (Codec 12, `0x0C`)** — out of scope; not decoded or encoded.
 
 ## Install
 
@@ -40,8 +47,7 @@ for (const packet of decoder.push(chunk)) {
 }
 ```
 
-See [`docs/protocol.md`](./docs/protocol.md) for the wire format and
-[`docs/io-ids.md`](./docs/io-ids.md) for the FMM00A IO ID catalogue.
+See [`examples/tcp-server.ts`](./examples/tcp-server.ts) for a runnable TCP server.
 
 ## Development
 

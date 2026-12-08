@@ -29,6 +29,10 @@ export class Codec8E extends AbstractAvlCodec {
     return elements;
   }
 
+  protected override readRecordExtensions(_r: BinaryReader): number | undefined {
+    return undefined; // Codec 8E has no per-record extension
+  }
+
   protected override writeRecord(_w: BinaryWriter, _rec: AvlRecord): void {
     throw new Error("Not implemented");
   }

@@ -10,6 +10,7 @@ export class AvlRecord {
     readonly eventId: number,
     readonly totalIoCount: number,
     readonly io: IoElement[],
+    readonly generationType?: number | undefined,
   ) {}
 
   getIo(_id: number): IoElement {

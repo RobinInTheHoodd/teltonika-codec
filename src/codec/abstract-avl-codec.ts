@@ -58,9 +58,10 @@ export abstract class AbstractAvlCodec implements Codec {
     const priority = this.readPriority(r);
     const gps = this.readGpsElement(r);
     const eventId = this.readId(r);
+    const generationType = this.readRecordExtensions(r);
     const totalIoCount = this.readCount(r);
     const io = this.readIoBlock(r);
-    return new AvlRecord(timestamp, priority, gps, eventId, totalIoCount, io);
+    return new AvlRecord(timestamp, priority, gps, eventId, totalIoCount, io, generationType);
   }
 
   protected readPriority(r: BinaryReader): Priority {
@@ -114,6 +115,8 @@ export abstract class AbstractAvlCodec implements Codec {
         throw new MalformedPacketError(r.position);
     }
   }
+
+  protected abstract readRecordExtensions(r: BinaryReader): number | undefined;
 
   protected abstract writeRecord(w: BinaryWriter, rec: AvlRecord): void;
 }

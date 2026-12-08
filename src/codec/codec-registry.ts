@@ -2,6 +2,7 @@ import { UnsupportedCodecError } from "../errors.js";
 import type { Codec } from "./codec.js";
 import { Codec8 } from "./codec8.js";
 import { Codec8E } from "./codec8e.js";
+import { Codec16 } from "./codec16.js";
 
 export class CodecRegistry {
   private codecs: Map<number, Codec>;
@@ -28,6 +29,7 @@ export class CodecRegistry {
     const reg = new CodecRegistry();
     reg.register(new Codec8());
     reg.register(new Codec8E());
+    reg.register(new Codec16());
     return reg;
   }
 }

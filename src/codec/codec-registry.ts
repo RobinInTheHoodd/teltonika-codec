@@ -1,25 +1,31 @@
-import type { Codec, CodecId } from "./codec.js";
+import { UnsupportedCodecError } from "../errors.js";
+import type { Codec } from "./codec.js";
+import { Codec8 } from "./codec8.js";
 
 export class CodecRegistry {
-  private codecs!: Map<CodecId, Codec>;
+  private codecs: Map<number, Codec>;
 
   constructor() {
-    throw new Error("Not implemented");
+    this.codecs = new Map();
   }
 
   register(codec: Codec): void {
-    throw new Error("Not implemented");
+    this.codecs.set(codec.id, codec);
   }
 
-  get(id: CodecId): Codec {
-    throw new Error("Not implemented");
+  get(id: number): Codec {
+    const codec = this.codecs.get(id);
+    if (codec === undefined) throw new UnsupportedCodecError(id);
+    return codec;
   }
 
   has(id: number): boolean {
-    throw new Error("Not implemented");
+    return this.codecs.has(id);
   }
 
   static withDefaults(): CodecRegistry {
-    throw new Error("Not implemented");
+    const reg = new CodecRegistry();
+    reg.register(new Codec8());
+    return reg;
   }
 }

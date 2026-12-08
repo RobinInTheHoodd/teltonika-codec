@@ -1,28 +1,28 @@
 # Documentation — teltonika-codec
 
-Codec TypeScript **zéro dépendance** pour le protocole Teltonika (Teltonika Data
-Protocol / FMM00A) : Codec 8 / 8E / 16, décodeur TCP incrémental, parseur UDP,
-encodeur d'accusés de réception, handshake IMEI et dictionnaire IO.
+**Zero-dependency** TypeScript codec for the Teltonika protocol (Teltonika Data
+Protocol / FMM00A): Codec 8 / 8E / 16, incremental TCP decoder, UDP parser,
+acknowledgement encoder, IMEI handshake and IO dictionary.
 
-> Zéro dépendance runtime : le paquet n'utilise que des globals/modules intégrés
-> à Node (`Buffer`, `node:stream`). `dependencies` et `peerDependencies` sont vides.
+> Zero runtime dependency: the package only uses Node built-in globals/modules
+> (`Buffer`, `node:stream`). `dependencies` and `peerDependencies` are empty.
 
-## Sommaire
+## Contents
 
-| Document | Contenu |
+| Document | Description |
 | --- | --- |
-| [architecture.md](./architecture.md) | Architecture en couches, principes, flux de données (encode/decode, TCP, UDP) |
-| [class-diagrams.md](./class-diagrams.md) | Diagrammes de classes Mermaid (3 vues : transport, codecs, domaine) |
+| [architecture.md](./architecture.md) | Layered architecture, design principles, data flow (encode/decode, TCP, UDP) |
+| [class-diagrams.md](./class-diagrams.md) | Mermaid class diagrams (3 views: transport, codecs, domain) |
 
-## Démarrage rapide des concepts
+## Concepts at a glance
 
-- **Couche binaire** (`BinaryReader`, `BinaryWriter`, `Crc16`) : lecture/écriture
-  big-endian sans connaissance du domaine.
-- **Modèle de domaine** (`AvlPacket`, `AvlRecord`, `GpsElement`, `IoElement`) :
-  structures pures, sans logique de transport.
-- **Codecs** (`Codec`, `AbstractAvlCodec`, `Codec8/8E/16`, `CodecRegistry`) :
-  traduisent octets ⇄ modèle de domaine.
+- **Binary layer** (`BinaryReader`, `BinaryWriter`, `Crc16`): big-endian
+  read/write with no domain knowledge.
+- **Domain model** (`AvlPacket`, `AvlRecord`, `GpsElement`, `IoElement`): pure
+  structures, no transport logic.
+- **Codecs** (`Codec`, `AbstractAvlCodec`, `Codec8/8E/16`, `CodecRegistry`):
+  translate bytes ⇄ domain model.
 - **Transport / framing** (`TeltonikaStreamDecoder`, `TeltonikaTransform`,
-  `UdpPacketParser`, `Encoder`, `Frame`) : gèrent le flux TCP/UDP et les ACK.
-- **Transverses** : `errors` (hiérarchie typée) et `IoDictionary` (résolution des
-  identifiants IO).
+  `UdpPacketParser`, `Encoder`, `Frame`): handle the TCP/UDP flow and ACKs.
+- **Cross-cutting**: `errors` (typed hierarchy) and `IoDictionary` (IO id
+  resolution).

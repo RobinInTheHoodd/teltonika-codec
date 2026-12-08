@@ -1,10 +1,10 @@
-# Diagrammes de classes
+# Class diagrams
 
-Trois vues complémentaires, fidèles au code de `src/`. Légende : `<|--` héritage,
-`<|..` réalisation (implements), `*--` composition, `o--` agrégation, `..>`
-dépendance.
+Three complementary views, faithful to the code in `src/`. Legend: `<|--`
+inheritance, `<|..` realization (implements), `*--` composition, `o--`
+aggregation, `..>` dependency.
 
-## 1. Transport, framing, UDP et encodeur
+## 1. Transport, framing, UDP and encoder
 
 ```mermaid
 classDiagram
@@ -77,21 +77,21 @@ classDiagram
 
     TeltonikaTransform *--> TeltonikaStreamDecoder
     TeltonikaStreamDecoder ..> DecoderState
-    TeltonikaStreamDecoder ..> Crc16 : valide CRC
+    TeltonikaStreamDecoder ..> Crc16 : validates CRC
     TeltonikaStreamDecoder ..> CodecRegistry : dispatch
-    TeltonikaStreamDecoder ..> Frame : retourne
+    TeltonikaStreamDecoder ..> Frame : returns
     Frame <|.. ImeiFrame
     Frame <|.. AvlFrame
     Frame ..> FrameType
     AvlFrame o--> AvlPacket
     UdpPacketParser ..> CodecRegistry
-    UdpPacketParser ..> UdpPacket : produit
+    UdpPacketParser ..> UdpPacket : produces
     UdpPacket o--> AvlPacket
-    Encoder ..> AvlFrame : lit ackCount
+    Encoder ..> AvlFrame : reads ackCount
     Encoder ..> UdpPacket : ids
 ```
 
-## 2. Codecs et primitives binaires
+## 2. Codecs and binary primitives
 
 ```mermaid
 classDiagram
@@ -179,7 +179,7 @@ classDiagram
     CodecRegistry o--> Codec
     CodecRegistry ..> CodecId
     Codec <|.. AbstractAvlCodec
-    Codec ..> AvlPacket : produit
+    Codec ..> AvlPacket : produces
     AbstractAvlCodec <|-- Codec8
     AbstractAvlCodec <|-- Codec8E
     AbstractAvlCodec <|-- Codec16
@@ -188,7 +188,7 @@ classDiagram
     AbstractAvlCodec ..> BinaryWriter
 ```
 
-## 3. Modèle de domaine, dictionnaire IO et erreurs
+## 3. Domain model, IO dictionary and errors
 
 ```mermaid
 classDiagram
@@ -284,8 +284,8 @@ classDiagram
     AvlRecord *--> IoElement
     IoElement ..> IoValue
     IoDictionary o--> IoDefinition
-    IoDictionary ..> IoElement : résout
-    IoDictionary ..> ResolvedIo : produit
+    IoDictionary ..> IoElement : resolves
+    IoDictionary ..> ResolvedIo : produces
     TeltonikaError <|-- CrcMismatchError
     TeltonikaError <|-- UnsupportedCodecError
     TeltonikaError <|-- MalformedPacketError

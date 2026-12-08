@@ -1,29 +1,27 @@
 # Architecture
 
-## Objectif
+## Goal
 
-`teltonika-codec` convertit le flux binaire d'un traceur Teltonika en objets
-TypeScript exploitables (et inversement), tout en restant **zéro dépendance** et
-utilisable aussi bien comme bibliothèque bas niveau que comme `Transform` Node.
+`teltonika-codec` converts the binary stream of a Teltonika tracker into usable
+TypeScript objects (and back), while remaining **zero-dependency** and usable
+both as a low-level library and as a Node `Transform`.
 
-## Principes
+## Principles
 
-1. **Architecture en couches, dépendances dirigées vers le bas.** Une couche ne
-   connaît que les couches en dessous d'elle. Le modèle de domaine ne dépend de
-   rien.
-2. **Séparation lecture binaire / logique protocole.** `BinaryReader` /
-   `BinaryWriter` ne connaissent pas Teltonika ; les codecs ne manipulent jamais
-   d'offsets bruts directement.
-3. **Open/Closed via registre.** De nouveaux codecs s'ajoutent en les
-   enregistrant dans `CodecRegistry`, sans modifier le décodeur.
-4. **Template Method pour les codecs.** `AbstractAvlCodec` tient l'algorithme
-   commun (header, boucle d'enregistrements, contrôle de cohérence) ; les
-   sous-classes ne redéfinissent que les variations (`readRecord`, `readIoBlock`,
-   `writeRecord`).
-5. **Erreurs typées, jamais de crash.** Toute entrée malformée produit une
-   sous-classe de `TeltonikaError` (voir [class-diagrams.md](./class-diagrams.md)).
+1. **Layered architecture, dependencies pointing downward.** A layer only knows
+   the layers below it. The domain model depends on nothing.
+2. **Binary reading separated from protocol logic.** `BinaryReader` /
+   `BinaryWriter` know nothing about Teltonika; codecs never manipulate raw
+   offsets directly.
+3. **Open/Closed via a registry.** New codecs are added by registering them in
+   `CodecRegistry`, without modifying the decoder.
+4. **Template Method for codecs.** `AbstractAvlCodec` owns the shared algorithm
+   (header, record loop, consistency check); subclasses only override the
+   variations (`readRecord`, `readIoBlock`, `writeRecord`).
+5. **Typed errors, never a crash.** Any malformed input yields a subclass of
+   `TeltonikaError` (see [class-diagrams.md](./class-diagrams.md)).
 
-## Couches
+## Layers
 
 ```mermaid
 flowchart TB
@@ -39,14 +37,14 @@ flowchart TB
         Codec[Codec / AbstractAvlCodec]
         Impls[Codec8 / Codec8E / Codec16]
     end
-    subgraph L1["Modèle de domaine"]
+    subgraph L1["Domain model"]
         Model[AvlPacket / AvlRecord / GpsElement / IoElement / Priority]
     end
-    subgraph L0["Primitives binaires"]
+    subgraph L0["Binary primitives"]
         IO[BinaryReader / BinaryWriter]
         Crc[Crc16]
     end
-    subgraph X["Transverses"]
+    subgraph X["Cross-cutting"]
         Errors[errors]
         Dict[IoDictionary]
     end
@@ -56,31 +54,31 @@ flowchart TB
     L2 --> L1
     L2 --> L0
     Dict --> L1
-    L3 -. lève .-> Errors
-    L2 -. lève .-> Errors
+    L3 -. throws .-> Errors
+    L2 -. throws .-> Errors
 ```
 
-### Correspondance couche ⇄ fichiers
+### Layer ⇄ files mapping
 
-| Couche | Fichiers |
+| Layer | Files |
 | --- | --- |
-| L0 — Primitives binaires | `src/io/binary-reader.ts`, `src/io/binary-writer.ts`, `src/crc16.ts` |
-| L1 — Modèle de domaine | `src/model/*.ts` |
+| L0 — Binary primitives | `src/io/binary-reader.ts`, `src/io/binary-writer.ts`, `src/crc16.ts` |
+| L1 — Domain model | `src/model/*.ts` |
 | L2 — Codecs | `src/codec/*.ts` |
 | L3 — Transport / framing | `src/decoder/*.ts`, `src/udp/*.ts`, `src/encoder.ts`, `src/frame/frame.ts` |
-| Transverses | `src/errors.ts`, `src/io-dictionary/io-dictionary.ts` |
+| Cross-cutting | `src/errors.ts`, `src/io-dictionary/io-dictionary.ts` |
 
-## Flux de données
+## Data flow
 
-### Décodage TCP (flux incrémental)
+### TCP decoding (incremental stream)
 
-Le serveur reçoit d'abord un handshake IMEI, puis des paquets de données AVL. Le
-décodeur bufferise les octets et n'émet une `Frame` que lorsqu'une trame complète
-est disponible — il gère donc les chunks TCP fragmentés.
+The server first receives an IMEI handshake, then AVL data packets. The decoder
+buffers the bytes and only emits a `Frame` once a complete frame is available —
+so it handles fragmented TCP chunks.
 
 ```mermaid
 sequenceDiagram
-    participant Net as Socket TCP
+    participant Net as TCP socket
     participant T as TeltonikaTransform
     participant D as TeltonikaStreamDecoder
     participant R as CodecRegistry
@@ -89,12 +87,12 @@ sequenceDiagram
 
     Net->>T: chunk: Buffer
     T->>D: push(chunk)
-    alt état AWAITING_IMEI
+    alt state AWAITING_IMEI
         D->>D: tryReadImei()
         D-->>T: ImeiFrame
         T->>E: buildImeiAck(ok)
         E-->>Net: 0x01 / 0x00
-    else état AWAITING_DATA
+    else state AWAITING_DATA
         D->>D: tryReadAvl()
         D->>R: get(codecId)
         R-->>D: Codec
@@ -106,10 +104,10 @@ sequenceDiagram
     end
 ```
 
-### Décodage UDP (sans état)
+### UDP decoding (stateless)
 
-Un datagramme UDP est autonome (en-tête + IMEI + données AVL) : pas de machine à
-états, `UdpPacketParser.parse` renvoie directement un `UdpPacket`.
+A UDP datagram is self-contained (header + IMEI + AVL data): no state machine,
+`UdpPacketParser.parse` returns a `UdpPacket` directly.
 
 ```mermaid
 flowchart LR
@@ -117,10 +115,10 @@ flowchart LR
     P --> RG[CodecRegistry.get]
     RG --> CD[Codec.decode]
     CD --> UP[UdpPacket + AvlPacket]
-    P -. produit .-> ACK[Encoder.buildUdpAck]
+    P -. produces .-> ACK[Encoder.buildUdpAck]
 ```
 
-### Encodage
+### Encoding
 
 ```mermaid
 flowchart LR
@@ -129,20 +127,20 @@ flowchart LR
     W --> B[Buffer]
 ```
 
-## Contrôles d'intégrité
+## Integrity checks
 
-- **CRC-16/IBM** (`Crc16.ibm`) valide chaque trame AVL TCP → `CrcMismatchError`.
-- **Compteur d'enregistrements** : l'octet de tête et l'octet de queue doivent
-  concorder (`checkRecordCount`) → `RecordCountMismatchError`.
-- **Codec inconnu** → `UnsupportedCodecError`.
-- **Longueur / offset incohérents** → `MalformedPacketError`.
+- **CRC-16/IBM** (`Crc16.ibm`) validates every TCP AVL frame → `CrcMismatchError`.
+- **Record count**: the head byte and the tail byte must match
+  (`checkRecordCount`) → `RecordCountMismatchError`.
+- **Unknown codec** → `UnsupportedCodecError`.
+- **Inconsistent length / offset** → `MalformedPacketError`.
 
-## Extensibilité
+## Extensibility
 
-Ajouter un nouveau codec :
+Adding a new codec:
 
-1. Créer `src/codec/codecXX.ts` étendant `AbstractAvlCodec`.
-2. Ajouter sa valeur à l'enum `CodecId`.
-3. L'enregistrer dans `CodecRegistry.withDefaults()`.
+1. Create `src/codec/codecXX.ts` extending `AbstractAvlCodec`.
+2. Add its value to the `CodecId` enum.
+3. Register it in `CodecRegistry.withDefaults()`.
 
-Aucun autre fichier (décodeur, transform, UDP) n'a besoin d'être modifié.
+No other file (decoder, transform, UDP) needs to change.

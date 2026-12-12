@@ -44,12 +44,7 @@ Feed raw TCP chunks to the decoder; it returns the frames that are now complete.
 first frame is the IMEI handshake, then AVL data frames follow.
 
 ```ts
-import {
-  TeltonikaStreamDecoder,
-  FrameType,
-  type ImeiFrame,
-  type AvlFrame,
-} from "./src/index.js";
+import { TeltonikaStreamDecoder, FrameType, type ImeiFrame, type AvlFrame } from "./src/index.js";
 
 const decoder = new TeltonikaStreamDecoder();
 
